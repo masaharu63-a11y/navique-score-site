@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NaviQue Score — 伊東ロゲイニング「ナビクエ」の得点集計アプリ</title>
+<meta name="description" content="伊東ロゲイニング「ナビクエ」の得点集計アプリ。33 チーム・133 項目の採点、クイズの自動合否判定、写真による正解判定、順位の即時集計を 1 つに。インストール不要、ブラウザですぐ使えます。">
+<meta property="og:title" content="NaviQue Score — ナビクエ得点集計アプリ">
+<meta property="og:description" content="33 チーム・133 項目の採点を、当日その場で。順位まで自動で出る得点集計アプリ。">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{
+  --cream:#FDF3DA; --cream-hi:#FFFCF2; --white:#fff;
+  --ink:#0A3B45; --ink-soft:#4A6469; --muted:#8C8773;
+  --teal:#0F6E7A; --teal-dk:#08474F; --teal-soft:#DCEDEC;
+  --orange:#F47F4E; --orange-soft:#FCE4D6;
+  --green:#5E9E52; --green-soft:#E4EFDC;
+  --line:#E4D6B6;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(10,59,69,.08);
+  --max:1120px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.75; letter-spacing:.01em;
+  font-feature-settings:"palt" 1;
+}
+img{max-width:100%; display:block}
+a{color:var(--teal); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 20px}
+section{padding:76px 0}
+section:nth-of-type(even){background:var(--cream-hi)}
+
+/* ---------- ボタン ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:.5em; justify-content:center;
+  padding:.9em 1.6em; border-radius:999px; font-weight:700; font-size:1rem;
+  text-decoration:none; border:2px solid transparent; transition:transform .15s ease, box-shadow .15s ease;
+  line-height:1.3;
+}
+.btn:hover{text-decoration:none; transform:translateY(-2px)}
+.btn-primary{background:var(--teal); color:#fff; box-shadow:0 8px 18px rgba(12,110,122,.28)}
+.btn-primary:hover{box-shadow:0 12px 24px rgba(12,110,122,.34)}
+.btn-ghost{background:#fff; color:var(--teal-dk); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--teal)}
+
+/* ---------- ヘッダー ---------- */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(253,243,218,.92);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.nav{display:flex; align-items:center; gap:16px; height:64px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em}
+.brand img{width:34px; height:34px; border-radius:9px}
+.brand span{font-size:1.02rem}
+.nav-links{margin-left:auto; display:flex; gap:20px; font-size:.9rem; font-weight:600}
+.nav-links a{color:var(--ink-soft)}
+.nav-cta{margin-left:8px}
+@media (max-width:820px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+}
+
+/* ---------- ヒーロー ---------- */
+.hero{padding:64px 0 56px; position:relative; overflow:hidden}
+.hero::before{
+  content:""; position:absolute; inset:auto -10% -30% auto; width:520px; height:520px;
+  background:radial-gradient(circle at 50% 50%, rgba(15,110,122,.10), transparent 62%);
+  pointer-events:none;
+}
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center}
+.eyebrow{
+  display:inline-block; font-size:.78rem; font-weight:800; letter-spacing:.14em;
+  color:var(--teal); background:var(--teal-soft); padding:.38em .9em; border-radius:999px;
+}
+h1{
+  font-size:clamp(1.95rem, 4.4vw, 3.05rem); line-height:1.28; margin:.7em 0 .5em;
+  letter-spacing:.005em; font-weight:800;
+}
+h1 em{font-style:normal; color:var(--teal); background:linear-gradient(transparent 62%, var(--orange-soft) 62%)}
+.lead{font-size:1.06rem; color:var(--ink-soft); margin:0 0 1.6em; max-width:34em}
+.hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:1.5em}
+.hero-note{font-size:.84rem; color:var(--muted); margin:0}
+.hero-visual{position:relative}
+.phone{
+  width:min(320px, 82%); margin:0 auto; border-radius:34px; overflow:hidden;
+  border:9px solid #0A3B45; background:#0B1220;
+  box-shadow:0 26px 60px rgba(10,59,69,.28);
+}
+.phone img{width:100%; height:auto}
+.float-card{
+  position:absolute; background:#fff; border-radius:16px; padding:12px 16px;
+  box-shadow:var(--shadow); border:1px solid var(--line); font-size:.82rem; font-weight:700;
+}
+.float-card small{display:block; font-weight:500; color:var(--muted); font-size:.74rem}
+.fc-1{left:-4%; top:12%}
+.fc-2{right:-6%; bottom:16%}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr; gap:40px}
+  .lead{max-width:none}
+  .fc-1{left:0} .fc-2{right:0}
+}
+
+/* ---------- 数字の帯 ---------- */
+.stats{background:var(--teal-dk); color:#fff; padding:34px 0}
+.stats-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; text-align:center}
+.stats b{display:block; font-size:clamp(1.7rem,3.4vw,2.3rem); line-height:1.2; letter-spacing:.01em}
+.stats span{font-size:.82rem; color:#BBDCDB}
+@media (max-width:700px){ .stats-grid{grid-template-columns:repeat(2,1fr); gap:22px} }
+
+/* ---------- 見出し ---------- */
+.sec-head{max-width:44rem; margin-bottom:44px}
+.sec-head .eyebrow{margin-bottom:.9em}
+h2{font-size:clamp(1.5rem,2.9vw,2.05rem); line-height:1.4; margin:0 0 .5em; font-weight:800}
+.sec-head p{color:var(--ink-soft); margin:0}
+.center{margin-left:auto; margin-right:auto; text-align:center}
+
+/* ---------- 課題 → 解決 ---------- */
+.compare{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 24px; box-shadow:var(--shadow);
+}
+.card h3{font-size:1.08rem; margin:0 0 .6em; line-height:1.5}
+.card p{margin:0; color:var(--ink-soft); font-size:.94rem}
+.before{font-size:.82rem; font-weight:700; color:#B4552F; background:var(--orange-soft);
+  border-radius:10px; padding:.5em .8em; margin-bottom:1em; display:block}
+.after{font-size:.82rem; font-weight:700; color:var(--teal-dk); background:var(--teal-soft);
+  border-radius:10px; padding:.5em .8em; margin-bottom:1em; display:block}
+@media (max-width:820px){ .compare{grid-template-columns:1fr} }
+
+/* ---------- 機能 ────────── */
+.feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+.feat{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:24px 22px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column;
+}
+.feat .ico{
+  width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+  background:var(--teal-soft); color:var(--teal-dk); font-size:1.16rem; font-weight:800;
+  margin-bottom:14px; flex:none;
+}
+.feat:nth-child(2) .ico{background:var(--orange-soft); color:#A8481F}
+.feat:nth-child(3) .ico{background:var(--green-soft); color:#3D6E32}
+.feat h3{font-size:1.02rem; margin:0 0 .5em; line-height:1.5}
+.feat p{margin:0; color:var(--ink-soft); font-size:.93rem}
+.feat ul{margin:.7em 0 0; padding-left:1.15em; color:var(--ink-soft); font-size:.9rem}
+.feat li{margin:.22em 0}
+@media (max-width:900px){ .feat-grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:620px){ .feat-grid{grid-template-columns:1fr} }
+
+/* ---------- 写真の帯 ---------- */
+.figure-band{margin:0; background:var(--cream); padding:0}
+.figure-band img{width:100%; height:clamp(190px,30vw,340px); object-fit:cover; object-position:center 42%}
+.figure-band figcaption{
+  max-width:var(--max); margin:0 auto; padding:14px 20px 24px;
+  font-size:.82rem; color:var(--muted);
+}
+.figure-band.dark{background:var(--teal-dk)}
+.figure-band.dark figcaption{color:#9EC3C1}
+
+/* ---------- 画面ギャラリー ---------- */
+.shots{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:28px 22px}
+.shot{text-align:center}
+.shot .phone{
+  width:100%; max-width:240px; margin:0 auto 14px; border-radius:26px;
+  border:7px solid #0A3B45; box-shadow:0 16px 36px rgba(10,59,69,.2);
+}
+.shot .phone img{border-radius:0}
+.shot b{display:block; font-size:.98rem; margin-bottom:.3em}
+.shot span{font-size:.84rem; color:var(--ink-soft); line-height:1.6}
+@media (max-width:520px){ .shots{grid-template-columns:1fr 1fr; gap:24px 14px} .shot span{font-size:.78rem} }
+
+/* ---------- 探究学習 ---------- */
+.steps4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:44px}
+.step{
+  background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 18px;
+  position:relative; box-shadow:var(--shadow);
+}
+.step .n{
+  width:32px; height:32px; border-radius:50%; background:var(--teal); color:#fff;
+  display:grid; place-items:center; font-weight:800; font-size:.92rem; margin-bottom:10px;
+}
+.step b{display:block; font-size:.98rem; margin-bottom:.25em}
+.step span{font-size:.84rem; color:var(--ink-soft)}
+@media (max-width:760px){ .steps4{grid-template-columns:1fr 1fr} }
+.themes{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.theme{
+  background:var(--cream-hi); border:1px solid var(--line); border-radius:16px;
+  padding:18px 18px 18px 20px; border-left:5px solid var(--orange);
+}
+.theme b{display:block; font-size:.97rem; margin-bottom:.35em}
+.theme span{font-size:.84rem; color:var(--ink-soft)}
+.theme i{font-style:normal; display:block; font-size:.78rem; color:var(--muted); margin-top:.5em}
+@media (max-width:820px){ .themes{grid-template-columns:1fr} }
+.inq-grid{display:grid; grid-template-columns:1fr 1fr; gap:44px; align-items:center}
+@media (max-width:900px){ .inq-grid{grid-template-columns:1fr; gap:32px} }
+.inq-grid .phone{width:min(260px,74%)}
+
+/* ---------- 採点ルール ---------- */
+.rules-wrap{background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+table.rules{width:100%; border-collapse:collapse; font-size:.95rem}
+table.rules th,table.rules td{padding:14px 20px; text-align:left; border-bottom:1px solid var(--line)}
+table.rules thead th{background:var(--teal-dk); color:#fff; font-size:.86rem; letter-spacing:.05em}
+table.rules td:last-child,table.rules th:last-child{text-align:right; white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums}
+table.rules tbody tr:last-child td{border-bottom:0}
+table.rules tbody tr.plus td:last-child{color:var(--teal)}
+table.rules tbody tr.minus td:last-child{color:#B4552F}
+table.rules tbody tr.total{background:var(--teal-soft)}
+.rules-note{font-size:.88rem; color:var(--ink-soft); margin:22px 0 0}
+@media (max-width:600px){
+  table.rules{font-size:.88rem}
+  table.rules th,table.rules td{padding:12px 14px}
+}
+
+/* ---------- 使い始める ---------- */
+.dl{display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:start}
+@media (max-width:900px){ .dl{grid-template-columns:1fr; gap:36px} }
+.dl-sec + .dl-sec{margin-top:28px}
+.dl-sec h3{font-size:1.06rem; margin:0 0 .7em}
+.dl-sec p{color:var(--ink-soft); font-size:.94rem; margin:0 0 1em}
+ol.dl-steps{list-style:none; counter-reset:s; margin:0; padding:0}
+ol.dl-steps li{position:relative; padding-left:44px; margin-bottom:18px; font-size:.94rem; color:var(--ink-soft)}
+ol.dl-steps li::before{
+  counter-increment:s; content:counter(s);
+  position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%;
+  background:var(--orange); color:#fff; font-weight:800; font-size:.9rem;
+  display:grid; place-items:center;
+}
+ol.dl-steps b{color:var(--ink)}
+.qr-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 24px 22px; box-shadow:var(--shadow); text-align:center;
+}
+.qr-card img{width:min(240px,72%); margin:0 auto 14px; border-radius:14px; background:#fff}
+.qr-card b{display:block; font-size:.98rem; margin-bottom:.3em}
+.qr-card span{font-size:.82rem; color:var(--muted)}
+.url-box{
+  margin-top:12px; padding:10px 12px; background:var(--cream); border:1px dashed var(--line);
+  border-radius:10px; font-size:.72rem; word-break:break-all; color:var(--teal-dk); line-height:1.6;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.apk-list{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.apk-list li{
+  background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  font-size:.88rem; color:var(--ink-soft);
+}
+.apk-list a{font-weight:700}
+
+/* ---------- フッター ---------- */
+footer{background:var(--teal-dk); color:#D6E9E7; padding:52px 0 40px; font-size:.88rem}
+.foot-grid{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:34px}
+footer b.foot-t{display:block; font-size:1rem; color:#fff; margin-bottom:.7em}
+footer ul{list-style:none; margin:0; padding:0}
+footer li{margin:.34em 0}
+footer a{color:#D6E9E7; text-decoration:underline; text-underline-offset:2px}
+footer .copy{margin-top:34px; padding-top:18px; border-top:1px solid rgba(255,255,255,.16); font-size:.8rem; color:#9EC3C1}
+@media (max-width:780px){ .foot-grid{grid-template-columns:1fr; gap:26px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><img src="img/icon.png" alt="NaviQue Score のアイコン"><span>NaviQue Score</span></div>
+    <nav class="nav-links">
+      <a href="#features">機能</a>
+      <a href="#screens">画面</a>
+      <a href="#inquiry">探究学習</a>
+      <a href="#rules">採点ルール</a>
+      <a href="#download">使い始める</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#download">アプリを開く</a>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">伊東ロゲイニング「ナビクエ」公式 得点集計</span>
+      <h1>回った分だけ、<em>その場で点数になる。</em><br>33 チームの順位を、待たずに出す。</h1>
+      <p class="lead">
+        伊東の街と海を歩くロゲイニング「ナビクエ」の得点集計アプリです。
+        チェックポイント・クイズ・ボーナスの採点から、定時報告と減点まで、
+        本部の 3 人で回せるように作りました。インストール不要、ブラウザですぐ開けます。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/app/?tab=live&amp;demo=1" target="_blank" rel="noopener">サンプルで試す（ログイン不要）</a>
+        <a class="btn btn-ghost" href="#download">QR コードを見る</a>
+      </div>
+      <p class="hero-note">Android アプリ（API 24+）と Web 版があります。Web 版は端末にデータを保存するので、当日そのまま採点できます。</p>
+    </div>
+    <div class="hero-visual">
+      <div class="phone">
+        <img src="img/screen-live.jpg" alt="随時集計の画面。チームを選んで ○ を付けていく" loading="eager">
+      </div>
+      <div class="float-card fc-1"><small>満点</small>1,125 点</div>
+      <div class="float-card fc-2"><small>採点項目</small>133 項目</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 数字の帯 ============================= -->
+<div class="stats">
+  <div class="wrap stats-grid">
+    <div><b>33</b><span>チーム（6 色 × 1〜6 番）</span></div>
+    <div><b>133</b><span>採点項目（14 グループ）</span></div>
+    <div><b>1,125</b><span>満点（定時報告で 1,140）</span></div>
+    <div><b>24</b><span>現地クイズ（探究学習）</span></div>
+  </div>
+</div>
+
+<!-- ============================= 課題 → 解決 ============================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">当日の集計を、待たせない</span>
+      <h2>紙の集計表と電卓で、順位が出るまで待たなくてよくなりました</h2>
+      <p>○ を付けた瞬間に点数が動く。入力の手順を減らして、本部の仕事を「見守る」に変えます。</p>
+    </div>
+    <div class="compare">
+      <div class="card">
+        <span class="before">これまで：集計は終わってから</span>
+        <span class="after">これから：競技中に点数が動く</span>
+        <h3>○ を付ければ、点も順位もその場で</h3>
+        <p>チームをえらんで ○ を押すだけ。基礎点・定時報告・減点・○ の数が同じ行に出て、順位も自動で並べ替わります。</p>
+      </div>
+      <div class="card">
+        <span class="before">これまで：クイズは目で判定</span>
+        <span class="after">これから：回答を打つと合否が出る</span>
+        <h3>表記ゆれを吸った、クイズの自動判定</h3>
+        <p>全角・半角、ひらがな・カタカナ、空白や句読点の違いを無視して判定。正解キーワードは画面から 17 問ぶんまとめて直せます。</p>
+      </div>
+      <div class="card">
+        <span class="before">これまで：連番の写真を目で探す</span>
+        <span class="after">これから：撮った写真がそのまま判定に</span>
+        <h3>ゼッケン・顔・人数・ポーズを写真で判定</h3>
+        <p>日本語と英数字の OCR でゼッケン番号を読み、顔と人数を確認。「合格」を押すと、その項目に ○ が付きます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============================= 機能 ============================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">できること</span>
+      <h2>採点から順位発表まで、これ 1 つで終わる</h2>
+      <p>当日に使うのは「随時集計」と「写真判定」。閉会後に使うのは「順位・集計」と CSV 書き出しです。画面は 5 つのタブに分かれています。</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ico">1</div>
+        <h3>随時集計（ライブ採点）</h3>
+        <p>競技中に、届いた順で ○ を付けていく画面。探し直さなくていいように、3 段階で絞り込めます。</p>
+        <ul>
+          <li>33 チームをチップで素早く切替</li>
+          <li>エリア → グループ → 項目の 3 段階</li>
+          <li>「未取得のみ」で残りだけ表示</li>
+          <li>得点・順位・内訳を常に表示</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="ico">2</div>
+        <h3>おまとめ集計（後日入力）</h3>
+        <p>紙の集計表からまとめて入れたいときは、1 行 = 1 項目、列 = チームのシートで。</p>
+        <ul>
+          <li>横スクロールでチームを切替</li>
+          <li>「空のチームを隠す」フィルタ</li>
+          <li>配点はグループの見出しに表示</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="ico">3</div>
+        <h3>写真判定（ML Kit）</h3>
+        <p>撮った写真が正解条件を満たしているかを、その場で判定します。</p>
+        <ul>
+          <li>ゼッケン（日本語 + 英数字の OCR）</li>
+          <li>顔・人数・指定ポーズ</li>
+          <li>「合格」で該当項目に自動で ○</li>
+          <li>条件はすべて画面から ON/OFF・調整</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="ico">4</div>
+        <h3>クイズの自動判定とヒント</h3>
+        <p>回答を打ち込むと、正解キーワードで自動で合否が出ます。</p>
+        <ul>
+          <li>全角・半角、ひらがな・カタカナ、空白や句読点の違いを吸収</li>
+          <li>17 問ぶんの正解とヒントを画面から一括編集</li>
+          <li>ヒントは「ヒントを見る」を押したときだけ表示</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="ico">5</div>
+        <h3>順位・集計と CSV 書き出し</h3>
+        <p>順位表は得点順に自動で並び、同点は同順位。閉会式でそのまま読み上げられます。</p>
+        <ul>
+          <li>集計チーム数・平均得点・最高得点</li>
+          <li>配点内訳バー（CP / クイズ / ボーナス）</li>
+          <li>集計表・順位表・クイズ回答の CSV 3 種</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="ico">6</div>
+        <h3>参加者シートとチーム写真</h3>
+        <p>チームのメンバーは CSV で配って回収。集合写真も端末内に登録できます。</p>
+        <ul>
+          <li>記入用シートを保存・コピー（33 チーム分）</li>
+          <li>UTF-8 / Shift-JIS を自動判別</li>
+          <li>色の呼び方ゆれ（水色・緑・橙・黄）を吸収</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 写真の帯 ============================= -->
+<figure class="figure-band">
+  <img src="img/cover.jpg" alt="伊東の駅に降り立った 3 人の参加者が地図を広げている" loading="lazy">
+  <figcaption>伊東ロゲイニング「ナビクエ」— 伊東の街と海を歩き、チェックポイントとクイズを集めて回る 1 日。</figcaption>
+</figure>
+<!-- ============================= 画面 ============================= -->
+<section id="screens">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">画面</span>
+      <h2>実際の画面</h2>
+      <p>上のスクリーンショットは、このアプリをそのまま撮影したものです。デモデータを入れてあるので、下の QR からすぐ同じ画面を開けます。</p>
+    </div>
+    <div class="shots">
+      <div class="shot">
+        <div class="phone"><img src="img/screen-live.jpg" alt="随時集計の画面" loading="lazy"></div>
+        <b>随時集計</b>
+        <span>チームを選んで、届いた順に ○ を付ける</span>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="img/screen-batch.jpg" alt="おまとめ集計の画面" loading="lazy"></div>
+        <b>おまとめ集計</b>
+        <span>1 行 = 1 項目、列 = チームのシートで一括入力</span>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="img/screen-photo.jpg" alt="写真判定の画面" loading="lazy"></div>
+        <b>写真判定</b>
+        <span>ゼッケン・顔・人数・ポーズを写真で判定</span>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="img/screen-rank.jpg" alt="順位・集計の画面" loading="lazy"></div>
+        <b>順位・集計</b>
+        <span>得点順に並び替え。同点は同順位</span>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="img/screen-manual.jpg" alt="作業マニュアルの画面" loading="lazy"></div>
+        <b>作業マニュアル</b>
+        <span>アプリ内で読めて、PDF 保存・印刷もできる</span>
+      </div>
+      <div class="shot">
+        <div class="phone"><img src="img/screen-inquiry.jpg" alt="探究学習クイズの画面" loading="lazy"></div>
+        <b>探究学習</b>
+        <span>6 テーマ・現地クイズ 24 問を収録</span>
+      </div>
+    </div>
+    <p class="rules-note">画面は 3 テーマ（ダーク / カラフル / ミニマル）を切り替えられます。上の画像はダークテーマです。</p>
+  </div>
+</section>
+
+<!-- ============================= 探究学習 ============================= -->
+<section id="inquiry">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">探究学習（Vr.2）</span>
+      <h2>歩いた先が、そのまま教材になる</h2>
+      <p>本戦の得点には影響させず、教育旅行・修学旅行の探究学習教材としても使えるようにしました。伊東の歴史と民話を 6 テーマに分け、現地で解くクイズを 24 問用意しています。</p>
+    </div>
+    <div class="steps4">
+      <div class="step"><div class="n">1</div><b>課題設定</b><span>「〜はなぜ〜なのか」の形で、問いを 1 文にする</span></div>
+      <div class="step"><div class="n">2</div><b>情報収集</b><span>現地を歩き、看板・石碑・境内の様子を記録する</span></div>
+      <div class="step"><div class="n">3</div><b>整理・分析</b><span>立場や視点を分けて表に整理する</span></div>
+      <div class="step"><div class="n">4</div><b>まとめ・表現</b><span>視点を変えて書き直し、発表する</span></div>
+    </div>
+    <div class="themes">
+      <div class="theme">
+        <b>① 源頼朝と八重姫</b>
+        <span>音無神社・日暮八幡神社・最誓寺</span>
+        <i>平安末期（1159 年〜）</i>
+      </div>
+      <div class="theme">
+        <b>② 三浦按針と日本初の洋式帆船</b>
+        <span>松川河口（造船の地）・按針祭</span>
+        <i>安土桃山〜江戸初期</i>
+      </div>
+      <div class="theme">
+        <b>③ 伊東祐親と平家の忠義</b>
+        <span>最誓寺・千鶴丸の碑</span>
+        <i>平安末期</i>
+      </div>
+      <div class="theme">
+        <b>④ 日蓮と伊豆法難</b>
+        <span>俎岩・蓮着寺・御岩屋祖師堂</span>
+        <i>鎌倉時代</i>
+      </div>
+      <div class="theme">
+        <b>⑤ 伊東の民話 ― 大蛇と赤牛</b>
+        <span>大室山の大蛇・一碧湖の赤牛</span>
+        <i>伝承（一説では）</i>
+      </div>
+      <div class="theme">
+        <b>⑥ 北里柴三郎と千人風呂</b>
+        <span>千人風呂・通学橋</span>
+        <i>明治〜昭和</i>
+      </div>
+    </div>
+    <p class="rules-note">探究ガイドは 12 章（解答・解説 / ワークシート / 評価観点 / 授業展開例 45 分・90 分・45 分）。記録は CSV に書き出して、提出物にそのまま使えます。</p>
+  </div>
+</section>
+<!-- ============================= 採点ルール ============================= -->
+<section id="rules">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">採点ルール（伊東ロゲイニング 2026）</span>
+      <h2>ルールはアプリの中に、そのまま入っている</h2>
+      <p>配点と減点はアプリが持っているので、当日の計算は全部おまかせ。ここでは数字だけを並べておきます。</p>
+    </div>
+    <div class="rules-wrap">
+      <table class="rules">
+        <thead>
+          <tr><th>項目</th><th>点数</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>チェックポイント（104 か所）</td>
+            <td>736 点</td>
+          </tr>
+          <tr>
+            <td>クイズ（17 問・伊豆高原 7 + 伊東市街地 10）</td>
+            <td>85 点</td>
+          </tr>
+          <tr>
+            <td>ボーナス（6 か所）</td>
+            <td>304 点</td>
+          </tr>
+          <tr class="total">
+            <td><b>満点</b></td>
+            <td>1,125 点</td>
+          </tr>
+          <tr class="plus">
+            <td>定時報告（1 回 5 点 × 3 回・加点）</td>
+            <td>+15 点</td>
+          </tr>
+          <tr class="minus">
+            <td>時間減点（1 分につき −5 点・上限 120 分）</td>
+            <td>−5 点 / 分</td>
+          </tr>
+          <tr class="minus">
+            <td>乗り遅れ減点（1 回）</td>
+            <td>−30 点</td>
+          </tr>
+          <tr class="minus">
+            <td>安全ルール違反減点（1 回）</td>
+            <td>−10 点</td>
+          </tr>
+          <tr class="total">
+            <td><b>理論満点</b></td>
+            <td>1,140 点</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="rules-note">
+      チーム 33（スカイ / グリーン / オレンジ / イエロー × 1〜6、青 × 1〜5、赤 × 1〜4）、採点項目 133（チェックポイント 104・クイズ 17・ボーナス 6・定時報告 3・減点 3）、グループ 14、エリアは伊豆高原・伊東市街地・共通の 3 つ。
+    </p>
+  </div>
+</section>
+
+<!-- ============================= 使い始める ============================= -->
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">使い始める</span>
+      <h2>インストール不要。QR を読み取るだけ</h2>
+      <p>Web 版はブラウザで開いてそのまま採点できます。採点データは端末の中に保存されるので、電波が弱い場所でも入力できます。</p>
+    </div>
+    <div class="dl">
+      <div>
+        <div class="dl-sec">
+          <h3>Web 版（おすすめ）</h3>
+          <ol class="dl-steps">
+            <li><b>QR を読み取る</b> — 右のコードをスマートフォンのカメラで読み取ります。</li>
+            <li><b>そのまま採点</b> — 開いたら「随時集計」から。チームはチップで切り替えられます。</li>
+            <li><b>順位を確認する</b> — 「順位」タブで順位表。CSV は「設定」タブから書き出せます。</li>
+          </ol>
+          <p>初めてのときは、デモデータを入れて試すのが早いです。<a href="https://masaharu63-a11y.github.io/navique-score-site/app/?tab=live&amp;demo=1" target="_blank" rel="noopener">デモを開く</a>（<code>?demo=1</code> を付けるとサンプルの採点データが入ります。消すときは設定タブの「全採点の消去」）。</p>
+        </div>
+        <div class="dl-sec">
+          <h3>Android アプリ（オフライン用）</h3>
+          <p>電波の弱い会場で、端末に入れておきたい場合は Android アプリを使います（Android 7.0 / API 24 以上）。写真判定は ML Kit を使うので、Web 版より精密です。</p>
+          <ul class="apk-list">
+            <li><a href="https://masaharu63-a11y.github.io/navique-score-site/download/app-arm64-v8a-release.apk">app-arm64-v8a-release.apk</a> — 最近の端末向け（約 71MB）</li>
+            <li><a href="https://masaharu63-a11y.github.io/navique-score-site/download/app-armeabi-v7a-release.apk">app-armeabi-v7a-release.apk</a> — 古い端末向け（約 58MB）</li>
+          </ul>
+          <p style="margin-top:.9em">インストール時に「提供元不明のアプリ」の許可を求められます。配布用の署名鍵は実行委員会で管理しています。</p>
+        </div>
+      </div>
+      <div class="qr-card">
+        <img src="img/qr-web.png" alt="Web 版ナビクエ スコアを開く QR コード" loading="lazy">
+        <b>スマートフォンで読み取る</b>
+        <span>読み取れないときは、下のアドレスを入力してください</span>
+        <div class="url-box">https://masaharu63-a11y.github.io/navique-score-site/app</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= フッター ============================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <b class="foot-t">NaviQue Score</b>
+        <p style="margin:0">伊東ロゲイニング「ナビクエ」の得点集計アプリ。33 チーム・133 項目の採点を、当日その場で。</p>
+      </div>
+      <div>
+        <b class="foot-t">ページ</b>
+        <ul>
+          <li><a href="#features">できること</a></li>
+          <li><a href="#screens">画面</a></li>
+          <li><a href="#inquiry">探究学習</a></li>
+          <li><a href="#rules">採点ルール</a></li>
+          <li><a href="#download">使い始める</a></li>
+        </ul>
+      </div>
+      <div>
+        <b class="foot-t">アプリを開く</b>
+        <ul>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/">Web 版</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=rulebook">ルールブック</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=inquiry">探究学習ガイド</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© 伊東ロゲイニング「ナビクエ」実行委員会 ／ NaviQue Score v1.0.0</p>
+  </div>
+</footer>
+</body>
+</html>
