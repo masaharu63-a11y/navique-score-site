@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダウンロードセンター — 伊東ロゲイニング「ナビクエ」</title>
+<meta name="description" content="伊東ロゲイニング「ナビクエ」のダウンロードを 1 ページにまとめました。Web 版アプリ・Android APK・作業マニュアル／ルールブック／プレイヤー手引書／探究学習ガイドの PDF と Word・参加者申し込みシート・配布パック（ZIP）をここから受け取れます。">
+<meta property="og:title" content="ナビクエ ダウンロードセンター">
+<meta property="og:description" content="アプリ・冊子・シートをまとめて受け取る。ナビクエのダウンロードセンター。">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{
+  --cream:#FDF3DA; --cream-hi:#FFFCF2; --white:#fff;
+  --ink:#0A3B45; --ink-soft:#4A6469; --muted:#8C8773;
+  --teal:#0F6E7A; --teal-dk:#08474F; --teal-soft:#DCEDEC;
+  --orange:#F47F4E; --orange-soft:#FCE4D6;
+  --green:#5E9E52; --green-soft:#E4EFDC;
+  --line:#E4D6B6;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(10,59,69,.08);
+  --max:1120px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.75; letter-spacing:.01em;
+  font-feature-settings:"palt" 1;
+}
+img{max-width:100%; display:block}
+a{color:var(--teal); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 20px}
+section{padding:64px 0}
+section:nth-of-type(even){background:var(--cream-hi)}
+
+/* ---------- ボタン ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:.5em; justify-content:center;
+  padding:.9em 1.6em; border-radius:999px; font-weight:700; font-size:1rem;
+  text-decoration:none; border:2px solid transparent; transition:transform .15s ease, box-shadow .15s ease;
+  line-height:1.3; cursor:pointer; font-family:inherit;
+}
+.btn:hover{text-decoration:none; transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45; cursor:default; transform:none}
+.btn-primary{background:var(--teal); color:#fff; box-shadow:0 8px 18px rgba(12,110,122,.28)}
+.btn-primary:hover{box-shadow:0 12px 24px rgba(12,110,122,.34)}
+.btn-ghost{background:#fff; color:var(--teal-dk); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--teal)}
+.btn.danger{color:#B4552F}
+
+/* ---------- ヘッダー ---------- */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(253,243,218,.92);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.nav{display:flex; align-items:center; gap:16px; height:64px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; color:var(--ink)}
+.brand img{width:34px; height:34px; border-radius:9px}
+.brand span{font-size:1.02rem}
+.nav-links{margin-left:auto; display:flex; gap:20px; font-size:.9rem; font-weight:600}
+.nav-links a{color:var(--ink-soft)}
+.nav-cta{margin-left:8px}
+@media (max-width:820px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+}
+
+/* ---------- ヒーロー ---------- */
+.hero{padding:56px 0 44px; position:relative; overflow:hidden}
+.hero::before{
+  content:""; position:absolute; inset:auto -10% -30% auto; width:520px; height:520px;
+  background:radial-gradient(circle at 50% 50%, rgba(15,110,122,.10), transparent 62%);
+  pointer-events:none;
+}
+.eyebrow{
+  display:inline-block; font-size:.78rem; font-weight:800; letter-spacing:.14em;
+  color:var(--teal); background:var(--teal-soft); padding:.38em .9em; border-radius:999px;
+}
+h1{
+  font-size:clamp(1.75rem, 4vw, 2.7rem); line-height:1.3; margin:.7em 0 .5em;
+  letter-spacing:.005em; font-weight:800;
+}
+h1 em{font-style:normal; color:var(--teal); background:linear-gradient(transparent 62%, var(--orange-soft) 62%)}
+.lead{font-size:1.02rem; color:var(--ink-soft); margin:0 0 1.4em; max-width:36em}
+.hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:1.2em}
+.hero-note{font-size:.84rem; color:var(--muted); margin:0}
+
+/* ---------- 見出し ---------- */
+.sec-head{max-width:46rem; margin-bottom:34px}
+.sec-head .eyebrow{margin-bottom:.9em}
+h2{font-size:clamp(1.4rem,2.7vw,1.95rem); line-height:1.4; margin:0 0 .5em; font-weight:800}
+.sec-head p{color:var(--ink-soft); margin:0}
+.center{margin-left:auto; margin-right:auto; text-align:center}
+
+/* ---------- 入力フォーム ---------- */
+.entry{display:grid; grid-template-columns:1.35fr .65fr; gap:26px; align-items:start}
+@media (max-width:900px){ .entry{grid-template-columns:1fr; gap:20px} }
+.panel{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 18px 20px; box-shadow:var(--shadow);
+}
+.panel-label{font-size:.76rem; font-weight:800; letter-spacing:.08em; color:var(--muted); margin:0 0 .6em}
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.tab{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-soft);
+  border-radius:999px; padding:.5em 1em .5em .8em; font-size:.9rem; font-weight:700;
+  cursor:pointer; font-family:inherit; line-height:1.2;
+}
+.tab i{width:14px; height:14px; border-radius:50%; display:inline-block; flex:none}
+.tab[aria-selected="true"]{background:var(--teal-soft); border-color:var(--teal); color:var(--teal-dk)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+.chip{
+  position:relative; min-width:56px; text-align:center;
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-soft);
+  border-radius:12px; padding:.55em .9em; font-size:.95rem; font-weight:800;
+  cursor:pointer; font-family:inherit; line-height:1.2;
+}
+.chip:hover{border-color:var(--teal)}
+.chip[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+.chip.filled::after{
+  content:""; position:absolute; top:5px; right:5px; width:8px; height:8px;
+  border-radius:50%; background:var(--orange);
+}
+.chip[aria-pressed="true"].filled::after{background:#fff}
+.team-head{display:flex; align-items:baseline; gap:10px; margin-bottom:10px}
+.team-head b{font-size:1.22rem; font-weight:800}
+.team-head span{font-size:.84rem; color:var(--muted); font-weight:700}
+.slots{display:grid; gap:9px}
+.slot{display:grid; grid-template-columns:5.6em 1fr; align-items:center; gap:10px}
+.slot label{font-size:.82rem; font-weight:800; color:var(--ink-soft)}
+.slot input{
+  width:100%; font-family:inherit; font-size:1rem; color:var(--ink);
+  padding:.62em .8em; border:1.5px solid var(--line); border-radius:11px; background:var(--cream-hi);
+}
+.slot input:focus{outline:none; border-color:var(--teal); background:#fff; box-shadow:0 0 0 3px rgba(15,110,122,.12)}
+@media (max-width:520px){
+  .slot{grid-template-columns:1fr; gap:3px}
+  .slot label{font-size:.78rem}
+}
+.row-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+
+/* ---------- 入力の状況 ---------- */
+.side .panel{background:var(--cream-hi)}
+.side b{font-size:1rem}
+.side p{margin:.2em 0 .8em; font-size:.9rem; color:var(--ink-soft); font-weight:700}
+.bar{height:10px; border-radius:99px; background:var(--teal-soft); overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:var(--teal); border-radius:99px; transition:width .25s ease}
+.filled-list{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.filled-list li{
+  font-size:.78rem; font-weight:700; color:var(--teal-dk);
+  background:var(--teal-soft); border-radius:8px; padding:.28em .6em;
+}
+.filled-list li.empty{background:transparent; color:var(--muted); font-weight:600; padding-left:0}
+.filled-list li[data-team]{cursor:pointer; font-family:inherit; border:0}
+.filled-list li[data-team]:hover,.filled-list li[data-team]:focus-visible{background:var(--teal); color:#fff; outline:none}
+.side .hint{font-size:.78rem; color:var(--muted); margin:14px 0 0; line-height:1.65}
+
+/* ---------- 書き出し ---------- */
+.write-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:18px}
+.preview{
+  margin:0 auto; max-width:760px; padding:14px 16px; overflow:auto;
+  background:var(--ink); color:#D6E9E7; border-radius:16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.78rem; line-height:1.85; white-space:pre; max-height:220px;
+}
+.preview-note{text-align:center; font-size:.8rem; color:var(--muted); margin:12px 0 0}
+.steps{list-style:none; counter-reset:s; margin:30px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.steps li{
+  counter-increment:s; position:relative; padding-left:42px;
+  background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 18px 18px 56px;
+  font-size:.9rem; color:var(--ink-soft);
+}
+.steps li::before{
+  content:counter(s); position:absolute; left:16px; top:18px; width:28px; height:28px;
+  border-radius:50%; background:var(--orange); color:#fff; font-weight:800; font-size:.86rem;
+  display:grid; place-items:center;
+}
+.steps b{display:block; color:var(--ink); font-size:.96rem; margin-bottom:.2em}
+@media (max-width:820px){ .steps{grid-template-columns:1fr} }
+
+/* ---------- フッター ---------- */
+footer{background:var(--teal-dk); color:#D6E9E7; padding:52px 0 40px; font-size:.88rem}
+.foot-grid{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:34px}
+footer b.foot-t{display:block; font-size:1rem; color:#fff; margin-bottom:.7em}
+footer ul{list-style:none; margin:0; padding:0}
+footer li{margin:.34em 0}
+footer a{color:#D6E9E7; text-decoration:underline; text-underline-offset:2px}
+footer .copy{margin-top:34px; padding-top:18px; border-top:1px solid rgba(255,255,255,.16); font-size:.8rem; color:#9EC3C1}
+@media (max-width:780px){ .foot-grid{grid-template-columns:1fr; gap:26px} }
+</style>
+
+<style>
+/* ---------- ダウンロードセンター ---------- */
+.dl-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:18px}
+@media (max-width:820px){ .dl-grid{grid-template-columns:1fr} }
+.dl-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 22px 20px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px;
+}
+.dl-card h3{margin:0 0 .2em; font-size:1.06rem; line-height:1.5}
+.dl-card p{margin:0 0 .3em; color:var(--ink-soft); font-size:.9rem}
+.dl-card .meta{font-size:.78rem; color:var(--muted); font-weight:700; margin-bottom:.5em}
+.dl-actions{display:flex; flex-wrap:wrap; gap:9px; margin-top:auto}
+.dl-actions .btn{padding:.62em 1.15em; font-size:.9rem}
+.dl-actions a{text-decoration:none}
+.badge{
+  display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.06em;
+  border-radius:999px; padding:.22em .7em; margin-right:.5em; vertical-align:middle;
+}
+.badge.web{background:var(--teal-soft); color:var(--teal-dk)}
+.badge.apk{background:var(--green-soft); color:#356B2C}
+.badge.pdf{background:var(--orange-soft); color:#9A4A22}
+.badge.zip{background:var(--teal-soft); color:var(--teal-dk)}
+.pack{
+  background:var(--cream-hi); border:1.5px solid var(--teal); border-radius:var(--radius);
+  padding:26px 24px; box-shadow:var(--shadow); max-width:820px; margin:0 auto;
+}
+.pack h3{margin:.1em 0 .4em; font-size:1.2rem}
+.pack ul{margin:.4em 0 1.1em; padding-left:1.3em; color:var(--ink-soft); font-size:.9rem}
+.pack li{margin:.18em 0}
+.note-box{
+  max-width:820px; margin:22px auto 0; padding:16px 20px; border-radius:16px;
+  background:var(--orange-soft); border-left:5px solid var(--orange); font-size:.88rem; color:var(--ink-soft);
+}
+.note-box b{color:var(--ink)}
+</style>
+</head>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><img src="https://masaharu63-a11y.github.io/navique-score-site/img/icon.png" alt="NaviQue Score のアイコン"><span>ダウンロードセンター</span></div>
+    <nav class="nav-links">
+      <a href="#app">アプリ</a>
+      <a href="#books">冊子</a>
+      <a href="#sheets">シート</a>
+      <a href="#pack">配布パック</a>
+      <a href="https://masaharu63-a11y.github.io/navique-score-site/">ナビクエ スコア</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#app">アプリを開く</a>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">ナビクエ ダウンロードセンター</span>
+    <h1>必要なものを、<em>ここから 1 つずつ。</em></h1>
+    <p class="lead">
+      伊東ロゲイニング「ナビクエ」のダウンロードを 1 ページにまとめました。
+      アプリ（Web 版 / Android APK）、冊子（PDF / Word）、配布用のシート、まとめて受け取れる ZIP パック。
+      どれもインストール不要・ログイン不要で受け取れます。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#app">アプリを開く</a>
+      <a class="btn btn-ghost" href="#pack">配布パック（ZIP）</a>
+    </div>
+    <p class="hero-note">各ファイルは GitHub Pages から直接ダウンロードします。うまくいかないときは長押し（PC は右クリック）で「リンク先を保存」を選んでください。</p>
+  </div>
+</section>
+
+<!-- ============================= アプリ ============================= -->
+<section id="app">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">1. アプリ</span>
+      <h2>ブラウザで開くだけ。端末に入れたいときは APK。</h2>
+      <p>Web 版はインストール不要。電波の弱い会場では Android アプリを使ってください（Android 7.0 / API 24 以上）。</p>
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <h3><span class="badge web">WEB</span>Web 版アプリ</h3>
+        <p>ブラウザで開いて、そのまま採点。採点データは端末に保存されます。いちばん手軽な使い方です。</p>
+        <p class="meta">ログイン不要 ・ インストール不要 ・ PC 採点向け</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/app/">Web 版を開く</a>
+          <a class="btn btn-ghost" href="https://masaharu63-a11y.github.io/navique-score-site/app/?tab=live&amp;demo=1" target="_blank" rel="noopener">デモを開く</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge apk">APK</span>Android アプリ（arm64-v8a）</h3>
+        <p>最近の端末向け。写真判定は ML Kit を使うので Web 版より精密です。オフラインでも動きます。</p>
+        <p class="meta">約 71MB ・ Android 7.0 以上</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/app-arm64-v8a-release.apk">ダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge apk">APK</span>Android アプリ（armeabi-v7a）</h3>
+        <p>古い端末向けの 32bit 版。arm64 版が動かないときに使ってください。</p>
+        <p class="meta">約 58MB ・ Android 7.0 以上</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/app-armeabi-v7a-release.apk">ダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge web">WEB</span>参加者申し込みフォーム</h3>
+        <p>チームの色と番号を選んで氏名を入れると、アプリの「参加者申し込みシート」にそのまま読み込める CSV を書き出せます。</p>
+        <p class="meta">スマートフォンのブラウザだけで使えます ・ Excel 不要</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/entry.html">フォームを開く</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 冊子 ============================= -->
+<section id="books">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">2. 冊子（PDF / Word）</span>
+      <h2>当日おまけで配れる 5 冊</h2>
+      <p>アプリの中からも同じ内容を読めます（「設定」タブ → 各文書）。ここに置いているのは印刷・配布用の単体ファイルです。</p>
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <h3><span class="badge pdf">PDF</span>作業マニュアル</h3>
+        <p>イベント前の準備から当日の採点、終了後の集計・書き出しまで。運営スタッフ向けの手順書です。</p>
+        <p class="meta">A4 縦 ・ 30 ページ ・ 9 章 ・ 青が目印</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-manual.pdf">PDF をダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge pdf">PDF</span>ルールブック</h3>
+        <p>得点の決まり方、移動のルール、減点、順位の決め方。当日の判断に使える形で 1 冊にまとめています。</p>
+        <p class="meta">A4 縦 ・ 13 ページ ・ 9 章 ・ 青が目印</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-rulebook.pdf">PDF をダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge pdf">PDF</span>プレイヤー手引書</h3>
+        <p>参加チーム向け。写真の撮り方、クイズの答え方、得点の早見。オレンジが目印の冊子です。</p>
+        <p class="meta">A4 縦 ・ 12 ページ ・ PDF と Word</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-player-guide.pdf">PDF をダウンロード</a>
+          <a class="btn btn-ghost" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-player-guide.docx">Word をダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge pdf">PDF</span>探究学習ガイド</h3>
+        <p>伊東の歴史 6 テーマ・現地クイズ 24 問・探究の 4 ステップ。教育旅行と総合的な学習の時間の教材です。</p>
+        <p class="meta">A4 縦 ・ 17 ページ ・ PDF と Word</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-inquiry-guide.pdf">PDF をダウンロード</a>
+          <a class="btn btn-ghost" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-inquiry-guide.docx">Word をダウンロード</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge pdf">PDF</span>参加チーム構成表</h3>
+        <p>33 チームの一覧と、班の 4 役割・運営本部 3 人の役割分担。印刷して本部に貼っておく 1 枚です。</p>
+        <p class="meta">A4 縦 ・ 2 ページ</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-team-roles.pdf">PDF をダウンロード</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= シート ============================= -->
+<section id="sheets">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">3. シート</span>
+      <h2>参加者名簿に使う CSV</h2>
+      <p>アプリの「設定」→「参加者・チーム写真」→「参加者申し込みシート」から読み込みます。</p>
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <h3><span class="badge pdf">CSV</span>参加者申し込みシート（記入用・空欄）</h3>
+        <p>33 チーム分の記入用シートです。カラー・番号は変えずに、メンバー 1〜6 に氏名を入れてください。</p>
+        <p class="meta">1 行 = 1 チーム ・ 全 33 行 ・ カラー,番号,メンバー1〜6</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-entry-sheet.csv">CSV をダウンロード</a>
+          <a class="btn btn-ghost" href="https://masaharu63-a11y.github.io/navique-score-site/entry.html">フォームで入力する</a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <h3><span class="badge pdf">XLSX</span>参加チーム構成表（Excel）</h3>
+        <p>4 シート（チーム構成・班の役割・本部の役割・申し込みシート）。名簿の下書きや印刷に便利です。</p>
+        <p class="meta">33 チーム分 ・ 役割分担つき</p>
+        <div class="dl-actions">
+          <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-team-sheets.xlsx">Excel をダウンロード</a>
+        </div>
+      </div>
+    </div>
+    <div class="note-box">
+      <b>個人名が入った名簿はここには置いていません。</b>
+      参加者の氏名が入った名簿（名簿 CSV）は、アプリや実行委員会の手元でのみ扱います。
+      氏名を入れるときは <a href="https://masaharu63-a11y.github.io/navique-score-site/entry.html">参加者申し込みフォーム</a> から CSV を作り、アプリに読み込んでください。
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 配布パック ============================= -->
+<section id="pack">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">4. 配布パック</span>
+      <h2>まとめて受け取る（ZIP）</h2>
+      <p>冊子とシートを 1 つの ZIP にしました。オフラインの本部 PC にまとめて置きたいときはこちら。</p>
+    </div>
+    <div class="pack">
+      <h3>ナビクエ 配布パック</h3>
+      <ul>
+        <li>作業マニュアル / ルールブック / プレイヤー手引書 / 探究学習ガイド / 参加チーム構成表（PDF）</li>
+        <li>プレイヤー手引書・探究学習ガイド（Word）</li>
+        <li>参加者申し込みシート（空欄 CSV）と参加チーム構成表（Excel）</li>
+      </ul>
+      <a class="btn btn-primary" href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-docs-pack.zip">ZIP をダウンロード</a>
+    </div>
+    <p class="preview-note">アプリ本体（APK・Web 版）はサイズが大きいので、このパックには入れていません。上の「1. アプリ」から個別に受け取ってください。</p>
+  </div>
+</section>
+
+<!-- ============================= フッター ============================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <b class="foot-t">ダウンロードセンター</b>
+        <p style="margin:0">伊東ロゲイニング「ナビクエ」のアプリ・冊子・シートを 1 ページにまとめた場所です。ここに無いものは <a href="https://masaharu63-a11y.github.io/navique-score-site/">ナビクエ スコアのページ</a> からたどれます。</p>
+      </div>
+      <div>
+        <b class="foot-t">ページ</b>
+        <ul>
+          <li><a href="#app">アプリ</a></li>
+          <li><a href="#books">冊子（PDF / Word）</a></li>
+          <li><a href="#sheets">シート</a></li>
+          <li><a href="#pack">配布パック（ZIP）</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/">ナビクエ スコア</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/inquiry.html">探究学習（アップデート版）</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/entry.html">参加者申し込みフォーム</a></li>
+        </ul>
+      </div>
+      <div>
+        <b class="foot-t">アプリを開く</b>
+        <ul>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/">Web 版</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=manual">作業マニュアル</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=rulebook">ルールブック</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=player">プレイヤー手引書</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=inquiry">探究学習ガイド</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© 伊東ロゲイニング「ナビクエ」実行委員会 ／ NaviQue Score v1.0.0</p>
+  </div>
+</footer>
+</body>
+</html>
