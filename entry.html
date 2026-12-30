@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参加者申し込みフォーム — 伊東ロゲイニング「ナビクエ」</title>
+<meta name="description" content="伊東ロゲイニング「ナビクエ」の参加者申し込みフォーム。33 チームから自分のチームを選んで氏名を入れると、アプリの「参加者申し込みシート」にそのまま読み込める CSV（カラー,番号,メンバー1〜メンバー6）を書き出せます。インストールも Excel も要りません。">
+<meta property="og:title" content="ナビクエ 参加者申し込みフォーム">
+<meta property="og:description" content="チームを選んで氏名を入れるだけ。書き出した CSV はアプリにそのまま読み込めます。">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{
+  --cream:#FDF3DA; --cream-hi:#FFFCF2; --white:#fff;
+  --ink:#0A3B45; --ink-soft:#4A6469; --muted:#8C8773;
+  --teal:#0F6E7A; --teal-dk:#08474F; --teal-soft:#DCEDEC;
+  --orange:#F47F4E; --orange-soft:#FCE4D6;
+  --green:#5E9E52; --green-soft:#E4EFDC;
+  --line:#E4D6B6;
+  --radius:20px;
+  --shadow:0 10px 30px rgba(10,59,69,.08);
+  --max:1120px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.75; letter-spacing:.01em;
+  font-feature-settings:"palt" 1;
+}
+img{max-width:100%; display:block}
+a{color:var(--teal); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max); margin:0 auto; padding:0 20px}
+section{padding:64px 0}
+section:nth-of-type(even){background:var(--cream-hi)}
+
+/* ---------- ボタン ---------- */
+.btn{
+  display:inline-flex; align-items:center; gap:.5em; justify-content:center;
+  padding:.9em 1.6em; border-radius:999px; font-weight:700; font-size:1rem;
+  text-decoration:none; border:2px solid transparent; transition:transform .15s ease, box-shadow .15s ease;
+  line-height:1.3; cursor:pointer; font-family:inherit;
+}
+.btn:hover{text-decoration:none; transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45; cursor:default; transform:none}
+.btn-primary{background:var(--teal); color:#fff; box-shadow:0 8px 18px rgba(12,110,122,.28)}
+.btn-primary:hover{box-shadow:0 12px 24px rgba(12,110,122,.34)}
+.btn-ghost{background:#fff; color:var(--teal-dk); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--teal)}
+.btn.danger{color:#B4552F}
+
+/* ---------- ヘッダー ---------- */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(253,243,218,.92);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.nav{display:flex; align-items:center; gap:16px; height:64px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.02em; color:var(--ink)}
+.brand img{width:34px; height:34px; border-radius:9px}
+.brand span{font-size:1.02rem}
+.nav-links{margin-left:auto; display:flex; gap:20px; font-size:.9rem; font-weight:600}
+.nav-links a{color:var(--ink-soft)}
+.nav-cta{margin-left:8px}
+@media (max-width:820px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+}
+
+/* ---------- ヒーロー ---------- */
+.hero{padding:56px 0 44px; position:relative; overflow:hidden}
+.hero::before{
+  content:""; position:absolute; inset:auto -10% -30% auto; width:520px; height:520px;
+  background:radial-gradient(circle at 50% 50%, rgba(15,110,122,.10), transparent 62%);
+  pointer-events:none;
+}
+.eyebrow{
+  display:inline-block; font-size:.78rem; font-weight:800; letter-spacing:.14em;
+  color:var(--teal); background:var(--teal-soft); padding:.38em .9em; border-radius:999px;
+}
+h1{
+  font-size:clamp(1.75rem, 4vw, 2.7rem); line-height:1.3; margin:.7em 0 .5em;
+  letter-spacing:.005em; font-weight:800;
+}
+h1 em{font-style:normal; color:var(--teal); background:linear-gradient(transparent 62%, var(--orange-soft) 62%)}
+.lead{font-size:1.02rem; color:var(--ink-soft); margin:0 0 1.4em; max-width:36em}
+.hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:1.2em}
+.hero-note{font-size:.84rem; color:var(--muted); margin:0}
+
+/* ---------- 見出し ---------- */
+.sec-head{max-width:46rem; margin-bottom:34px}
+.sec-head .eyebrow{margin-bottom:.9em}
+h2{font-size:clamp(1.4rem,2.7vw,1.95rem); line-height:1.4; margin:0 0 .5em; font-weight:800}
+.sec-head p{color:var(--ink-soft); margin:0}
+.center{margin-left:auto; margin-right:auto; text-align:center}
+
+/* ---------- 入力フォーム ---------- */
+.entry{display:grid; grid-template-columns:1.35fr .65fr; gap:26px; align-items:start}
+@media (max-width:900px){ .entry{grid-template-columns:1fr; gap:20px} }
+.panel{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 18px 20px; box-shadow:var(--shadow);
+}
+.panel-label{font-size:.76rem; font-weight:800; letter-spacing:.08em; color:var(--muted); margin:0 0 .6em}
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.tab{
+  display:inline-flex; align-items:center; gap:8px;
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-soft);
+  border-radius:999px; padding:.5em 1em .5em .8em; font-size:.9rem; font-weight:700;
+  cursor:pointer; font-family:inherit; line-height:1.2;
+}
+.tab i{width:14px; height:14px; border-radius:50%; display:inline-block; flex:none}
+.tab[aria-selected="true"]{background:var(--teal-soft); border-color:var(--teal); color:var(--teal-dk)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px}
+.chip{
+  position:relative; min-width:56px; text-align:center;
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-soft);
+  border-radius:12px; padding:.55em .9em; font-size:.95rem; font-weight:800;
+  cursor:pointer; font-family:inherit; line-height:1.2;
+}
+.chip:hover{border-color:var(--teal)}
+.chip[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+.chip.filled::after{
+  content:""; position:absolute; top:5px; right:5px; width:8px; height:8px;
+  border-radius:50%; background:var(--orange);
+}
+.chip[aria-pressed="true"].filled::after{background:#fff}
+.team-head{display:flex; align-items:baseline; gap:10px; margin-bottom:10px}
+.team-head b{font-size:1.22rem; font-weight:800}
+.team-head span{font-size:.84rem; color:var(--muted); font-weight:700}
+.slots{display:grid; gap:9px}
+.slot{display:grid; grid-template-columns:5.6em 1fr; align-items:center; gap:10px}
+.slot label{font-size:.82rem; font-weight:800; color:var(--ink-soft)}
+.slot input{
+  width:100%; font-family:inherit; font-size:1rem; color:var(--ink);
+  padding:.62em .8em; border:1.5px solid var(--line); border-radius:11px; background:var(--cream-hi);
+}
+.slot input:focus{outline:none; border-color:var(--teal); background:#fff; box-shadow:0 0 0 3px rgba(15,110,122,.12)}
+@media (max-width:520px){
+  .slot{grid-template-columns:1fr; gap:3px}
+  .slot label{font-size:.78rem}
+}
+.row-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+
+/* ---------- 入力の状況 ---------- */
+.side .panel{background:var(--cream-hi)}
+.side b{font-size:1rem}
+.side p{margin:.2em 0 .8em; font-size:.9rem; color:var(--ink-soft); font-weight:700}
+.bar{height:10px; border-radius:99px; background:var(--teal-soft); overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:var(--teal); border-radius:99px; transition:width .25s ease}
+.filled-list{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.filled-list li{
+  font-size:.78rem; font-weight:700; color:var(--teal-dk);
+  background:var(--teal-soft); border-radius:8px; padding:.28em .6em;
+}
+.filled-list li.empty{background:transparent; color:var(--muted); font-weight:600; padding-left:0}
+.filled-list li[data-team]{cursor:pointer; font-family:inherit; border:0}
+.filled-list li[data-team]:hover,.filled-list li[data-team]:focus-visible{background:var(--teal); color:#fff; outline:none}
+.side .hint{font-size:.78rem; color:var(--muted); margin:14px 0 0; line-height:1.65}
+
+/* ---------- 書き出し ---------- */
+.write-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:18px}
+.preview{
+  margin:0 auto; max-width:760px; padding:14px 16px; overflow:auto;
+  background:var(--ink); color:#D6E9E7; border-radius:16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.78rem; line-height:1.85; white-space:pre; max-height:220px;
+}
+.preview-note{text-align:center; font-size:.8rem; color:var(--muted); margin:12px 0 0}
+.steps{list-style:none; counter-reset:s; margin:30px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.steps li{
+  counter-increment:s; position:relative; padding-left:42px;
+  background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 18px 18px 56px;
+  font-size:.9rem; color:var(--ink-soft);
+}
+.steps li::before{
+  content:counter(s); position:absolute; left:16px; top:18px; width:28px; height:28px;
+  border-radius:50%; background:var(--orange); color:#fff; font-weight:800; font-size:.86rem;
+  display:grid; place-items:center;
+}
+.steps b{display:block; color:var(--ink); font-size:.96rem; margin-bottom:.2em}
+@media (max-width:820px){ .steps{grid-template-columns:1fr} }
+
+/* ---------- フッター ---------- */
+footer{background:var(--teal-dk); color:#D6E9E7; padding:52px 0 40px; font-size:.88rem}
+.foot-grid{display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:34px}
+footer b.foot-t{display:block; font-size:1rem; color:#fff; margin-bottom:.7em}
+footer ul{list-style:none; margin:0; padding:0}
+footer li{margin:.34em 0}
+footer a{color:#D6E9E7; text-decoration:underline; text-underline-offset:2px}
+footer .copy{margin-top:34px; padding-top:18px; border-top:1px solid rgba(255,255,255,.16); font-size:.8rem; color:#9EC3C1}
+@media (max-width:780px){ .foot-grid{grid-template-columns:1fr; gap:26px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand"><img src="img/icon.png" alt="NaviQue Score のアイコン"><span>参加者申し込みフォーム</span></div>
+    <nav class="nav-links">
+      <a href="#form">入力する</a>
+      <a href="#write">CSV を書き出す</a>
+      <a href="#how">使い方</a>
+      <a href="./">ナビクエ スコア</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#form">入力する</a>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">ナビクエ 参加者申し込みフォーム</span>
+    <h1>チームを選んで、<em>氏名を入れるだけ。</em></h1>
+    <p class="lead">
+      伊東ロゲイニング「ナビクエ」の参加者名簿づくり用フォームです。
+      33 チーム（スカイ / グリーン / オレンジ / イエロー × 1〜6、青 × 1〜5、赤 × 1〜4）から自分のチームを選び、
+      メンバーの氏名を入力してください。書き出した CSV は、
+      アプリの「参加者申し込みシート」にそのまま読み込めます。インストールも Excel も要りません。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#form">フォームに入力する</a>
+      <a class="btn btn-ghost" href="#write">CSV の書き出しを見る</a>
+    </div>
+    <p class="hero-note">入力した内容はこの端末（ブラウザ）に保存されます。送信ボタンはありません。最後に CSV を書き出して、代表者がアプリへ読み込みます。</p>
+  </div>
+</section>
+
+<!-- ============================= 入力 ============================= -->
+<section id="form">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">1. 入力</span>
+      <h2>色と番号でチームを選んで、氏名を入れる</h2>
+      <p>ゼッケン（例: スカイ3）と同じ名前です。1 チーム 6 名まで。氏名は 1 つずつ入力してください。</p>
+    </div>
+
+    <div class="entry">
+      <div class="panel">
+        <p class="panel-label">チームの色</p>
+        <div class="tabs" id="colorTabs" role="tablist" aria-label="チームの色"></div>
+        <p class="panel-label">チームの番号</p>
+        <div class="chips" id="teamChips"></div>
+        <div class="team-head">
+          <b id="teamTitle">スカイ1</b>
+          <span id="teamCount">0 名</span>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="row-actions">
+          <button class="btn btn-ghost" id="clearTeam" type="button">このチームを空にする</button>
+          <a class="btn btn-ghost" href="#write">CSV を書き出す</a>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <p class="panel-label">入力の状況</p>
+          <b>入力済み</b>
+          <p id="summary">0 / 33 チーム ・ 0 名</p>
+          <div class="bar"><i id="bar"></i></div>
+          <ul class="filled-list" id="filledList"><li class="empty">まだ入力がありません</li></ul>
+          <p class="hint">
+            途中で閉じても大丈夫です。同じ端末で開き直すと、入力した内容がそのまま残っています。
+            別の端末に書き出すときは、いったん CSV を保存してから送ってください。
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= 書き出し ============================= -->
+<section id="write">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">2. 書き出し</span>
+      <h2>書き出した CSV を、アプリにそのまま読み込む</h2>
+      <p>列は カラー,番号,メンバー1〜メンバー6 の 1 行 = 1 チーム形式（33 行）。Excel で開けるよう BOM 付きの UTF-8 で保存します。</p>
+    </div>
+
+    <div class="write-actions">
+      <button class="btn btn-primary" id="downloadCsv" type="button">CSV をダウンロード</button>
+      <button class="btn btn-ghost" id="copyCsv" type="button">CSV をコピー</button>
+      <button class="btn btn-ghost danger" id="resetAll" type="button">入力を全部消す</button>
+    </div>
+    <pre class="preview" id="preview" aria-label="書き出す CSV の先頭"></pre>
+    <p class="preview-note" id="previewNote">書き出す CSV の先頭を表示しています（全 33 チーム）。</p>
+    <p class="preview-note" id="writeNote" aria-live="polite"></p>
+
+    <ol class="steps" id="how">
+      <li><b>CSV をダウンロード</b>ファイル名は「参加者申し込みシート.csv」です。スマートフォンならダウンロードに保存されます。</li>
+      <li><b>アプリで読み込む</b>「設定」→「参加者・チーム写真」→「参加者申し込みシート」→「記入済みシートを読み込む」→「CSV ファイルを選ぶ」。</li>
+      <li><b>登録できたか確認</b>「n チーム / m 名のメンバーを登録しました」と出れば完了です。空欄のチームは「メンバー未登録」になります。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================= フッター ============================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <b class="foot-t">参加者申し込みフォーム</b>
+        <p style="margin:0">伊東ロゲイニング「ナビクエ」の参加者名簿づくり用フォーム。33 チームのうち自分のチームを選んで氏名を入れると、アプリに読み込める CSV を書き出せます。</p>
+      </div>
+      <div>
+        <b class="foot-t">ページ</b>
+        <ul>
+          <li><a href="#form">入力する</a></li>
+          <li><a href="#write">CSV を書き出す</a></li>
+          <li><a href="#how">使い方</a></li>
+          <li><a href="./">ナビクエ スコア</a></li>
+          <li><a href="inquiry.html">探究学習（アップデート版）</a></li>
+        </ul>
+      </div>
+      <div>
+        <b class="foot-t">アプリを開く</b>
+        <ul>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/">Web 版</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=manual">作業マニュアル</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/app/?screen=player">プレイヤー手引書</a></li>
+          <li><a href="https://masaharu63-a11y.github.io/navique-score-site/download/navique-player-guide.pdf">プレイヤー手引書 PDF</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© 伊東ロゲイニング「ナビクエ」実行委員会 ／ NaviQue Score v1.0.0</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // lib/data/navique_data.dart の kNaviTeams と同じ 33 チーム（順番も同じ）
+  var TEAMS = [
+    { id: 'sk1', color: 'sky', label: 'スカイ', number: 1 },
+    { id: 'sk2', color: 'sky', label: 'スカイ', number: 2 },
+    { id: 'sk3', color: 'sky', label: 'スカイ', number: 3 },
+    { id: 'sk4', color: 'sky', label: 'スカイ', number: 4 },
+    { id: 'sk5', color: 'sky', label: 'スカイ', number: 5 },
+    { id: 'sk6', color: 'sky', label: 'スカイ', number: 6 },
+    { id: 'gr1', color: 'green', label: 'グリーン', number: 1 },
+    { id: 'gr2', color: 'green', label: 'グリーン', number: 2 },
+    { id: 'gr3', color: 'green', label: 'グリーン', number: 3 },
+    { id: 'gr4', color: 'green', label: 'グリーン', number: 4 },
+    { id: 'gr5', color: 'green', label: 'グリーン', number: 5 },
+    { id: 'gr6', color: 'green', label: 'グリーン', number: 6 },
+    { id: 'or1', color: 'orange', label: 'オレンジ', number: 1 },
+    { id: 'or2', color: 'orange', label: 'オレンジ', number: 2 },
+    { id: 'or3', color: 'orange', label: 'オレンジ', number: 3 },
+    { id: 'or4', color: 'orange', label: 'オレンジ', number: 4 },
+    { id: 'or5', color: 'orange', label: 'オレンジ', number: 5 },
+    { id: 'or6', color: 'orange', label: 'オレンジ', number: 6 },
+    { id: 'ye1', color: 'yellow', label: 'イエロー', number: 1 },
+    { id: 'ye2', color: 'yellow', label: 'イエロー', number: 2 },
+    { id: 'ye3', color: 'yellow', label: 'イエロー', number: 3 },
+    { id: 'ye4', color: 'yellow', label: 'イエロー', number: 4 },
+    { id: 'ye5', color: 'yellow', label: 'イエロー', number: 5 },
+    { id: 'ye6', color: 'yellow', label: 'イエロー', number: 6 },
+    { id: 'bl1', color: 'blue', label: '青', number: 1 },
+    { id: 'bl2', color: 'blue', label: '青', number: 2 },
+    { id: 'bl3', color: 'blue', label: '青', number: 3 },
+    { id: 'bl4', color: 'blue', label: '青', number: 4 },
+    { id: 'bl5', color: 'blue', label: '青', number: 5 },
+    { id: 're1', color: 'red', label: '赤', number: 1 },
+    { id: 're2', color: 'red', label: '赤', number: 2 },
+    { id: 're3', color: 'red', label: '赤', number: 3 },
+    { id: 're4', color: 'red', label: '赤', number: 4 }
+  ];
+
+  // lib/models/navique_models.dart の NaviTeam.color と同じ色
+  var COLOR_HEX = {
+    sky: '#35B6D8', green: '#2E9E5B', orange: '#F08A24',
+    yellow: '#E0B33A', blue: '#2F6FD0', red: '#C0392B'
+  };
+
+  // lib/services/participant_sheet.dart の ParticipantSheet.header と同じ
+  var HEADER = 'カラー,番号,メンバー1,メンバー2,メンバー3,メンバー4,メンバー5,メンバー6';
+  var SLOTS = HEADER.split(',').length - 2;   // 6
+  var STORE_KEY = 'navique_entry_v1';
+  var FILE_NAME = '参加者申し込みシート.csv';
+
+  function teamById(id) {
+    for (var i = 0; i < TEAMS.length; i++) {
+      if (TEAMS[i].id === id) return TEAMS[i];
+    }
+    return null;
+  }
+
+  function teamsOfColor(color) {
+    return TEAMS.filter(function (t) { return t.color === color; });
+  }
+
+  function colorLabel(color) {
+    var list = teamsOfColor(color);
+    return list.length ? list[0].label : color;
+  }
+
+  function displayName(team) {
+    return team.label + team.number;
+  }
+
+  function emptyRow() {
+    var row = [];
+    for (var i = 0; i < SLOTS; i++) row.push('');
+    return row;
+  }
+
+  // ParticipantSheet._escape と同じ規則（改行は空白化、カンマ・引用符は "" で括る）
+  function esc(value) {
+    var text = String(value == null ? '' : value).replace(/[\r\n]/g, ' ').trim();
+    if (text.indexOf(',') >= 0 || text.indexOf('"') >= 0) {
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    return text;
+  }
+
+  // entries: { チームID: [氏名, ...] } → CSV 本文（1 行目はヘッダー、改行は CRLF）
+  function buildCsv(entries) {
+    var map = entries || {};
+    var lines = [HEADER];
+    for (var i = 0; i < TEAMS.length; i++) {
+      var team = TEAMS[i];
+      var names = map[team.id] || [];
+      var cells = [team.label, String(team.number)];
+      for (var s = 0; s < SLOTS; s++) cells.push(names[s] || '');
+      lines.push(cells.map(esc).join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function countNames(names) {
+    var count = 0;
+    if (!names) return 0;
+    for (var i = 0; i < names.length; i++) {
+      if (String(names[i] || '').trim()) count++;
+    }
+    return count;
+  }
+
+  // --------------------------------------------------------------- 画面
+  function init() {
+    function $(id) { return document.getElementById(id); }
+
+    var elTabs = $('colorTabs');
+    var elChips = $('teamChips');
+    var elTitle = $('teamTitle');
+    var elCount = $('teamCount');
+    var elSlots = $('slots');
+    var elClear = $('clearTeam');
+    var elSummary = $('summary');
+    var elBar = $('bar');
+    var elFilled = $('filledList');
+    var elPreview = $('preview');
+    var elNote = $('previewNote');
+    var elWriteNote = $('writeNote');
+    var elDownload = $('downloadCsv');
+    var elCopy = $('copyCsv');
+    var elReset = $('resetAll');
+
+    var COLORS = [];
+    for (var c = 0; c < TEAMS.length; c++) {
+      if (COLORS.indexOf(TEAMS[c].color) < 0) COLORS.push(TEAMS[c].color);
+    }
+
+    var entries = {};      // チームID → 氏名 6 欄
+    var color = COLORS[0];
+    var number = 1;
+    var saveTimer = 0;
+    var noteTimer = 0;
+
+    function currentTeam() {
+      var list = teamsOfColor(color);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].number === number) return list[i];
+      }
+      return list[0];
+    }
+
+    // -------------------------------------------------------- 保存と復元
+    function load() {
+      try {
+        var raw = window.localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return;
+        var map = data.entries || {};
+        for (var i = 0; i < TEAMS.length; i++) {
+          var names = map[TEAMS[i].id];
+          if (!names || typeof names.length !== 'number') continue;
+          var row = emptyRow();
+          for (var s = 0; s < SLOTS && s < names.length; s++) {
+            row[s] = typeof names[s] === 'string' ? names[s] : '';
+          }
+          if (countNames(row) > 0) entries[TEAMS[i].id] = row;
+        }
+        if (COLOR_HEX[data.color]) color = data.color;
+        var list = teamsOfColor(color);
+        if (typeof data.number === 'number') {
+          for (var n = 0; n < list.length; n++) {
+            if (list[n].number === data.number) number = data.number;
+          }
+        }
+      } catch (e) {
+        entries = {};
+      }
+    }
+
+    function save() {
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+      try {
+        window.localStorage.setItem(STORE_KEY, JSON.stringify({
+          color: color, number: number, entries: entries
+        }));
+      } catch (e) {
+        // 保存できない環境（プライベートモード等）でも入力は続けられます
+      }
+    }
+
+    function saveSoon() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 250);
+    }
+
+    function say(text) {
+      if (!elWriteNote) return;
+      elWriteNote.textContent = text;
+      if (noteTimer) clearTimeout(noteTimer);
+      if (text) noteTimer = setTimeout(function () { elWriteNote.textContent = ''; }, 6000);
+    }
+
+    // -------------------------------------------------------------- 描画
+    function renderTabs() {
+      elTabs.textContent = '';
+      COLORS.forEach(function (key) {
+        var tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'tab';
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', key === color ? 'true' : 'false');
+        var dot = document.createElement('i');
+        dot.style.background = COLOR_HEX[key] || '#999';
+        tab.appendChild(dot);
+        tab.appendChild(document.createTextNode(colorLabel(key)));
+        tab.addEventListener('click', function () { selectColor(key); });
+        elTabs.appendChild(tab);
+      });
+    }
+
+    function renderChips() {
+      elChips.textContent = '';
+      teamsOfColor(color).forEach(function (team) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (countNames(entries[team.id]) > 0 ? ' filled' : '');
+        chip.setAttribute('aria-pressed', team.number === number ? 'true' : 'false');
+        chip.setAttribute('data-team', team.id);
+        chip.setAttribute('aria-label', displayName(team));
+        chip.textContent = String(team.number);
+        chip.addEventListener('click', function () {
+          number = team.number;
+          renderChips();
+          renderSlots();
+          save();
+        });
+        elChips.appendChild(chip);
+      });
+    }
+
+    function refreshChips() {
+      var chips = elChips.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        var id = chips[i].getAttribute('data-team');
+        var filled = countNames(entries[id]) > 0;
+        chips[i].className = 'chip' + (filled ? ' filled' : '');
+      }
+    }
+
+    function refreshTeamCount() {
+      var team = currentTeam();
+      elCount.textContent = countNames(entries[team.id]) + ' 名';
+    }
+
+    function renderSlots() {
+      var team = currentTeam();
+      elTitle.textContent = displayName(team);
+      var row = entries[team.id] || emptyRow();
+      elSlots.textContent = '';
+      for (var s = 0; s < SLOTS; s++) {
+        (function (index) {
+          var wrap = document.createElement('div');
+          wrap.className = 'slot';
+          var inputId = 'entry-slot-' + (index + 1);
+          var label = document.createElement('label');
+          label.setAttribute('for', inputId);
+          label.textContent = 'メンバー' + (index + 1);
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.id = inputId;
+          input.value = row[index] || '';
+          input.autocomplete = 'off';
+          input.setAttribute('autocapitalize', 'off');
+          input.setAttribute('spellcheck', 'false');
+          input.placeholder = '氏名';
+          input.addEventListener('input', function () {
+            setMember(team.id, index, input.value);
+          });
+          input.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            var next = document.getElementById('entry-slot-' + (index + 2));
+            if (next) next.focus();
+          });
+          wrap.appendChild(label);
+          wrap.appendChild(input);
+          elSlots.appendChild(wrap);
+        })(s);
+      }
+      refreshTeamCount();
+    }
+
+    function setMember(id, index, value) {
+      if (!entries[id]) entries[id] = emptyRow();
+      entries[id][index] = value;
+      if (countNames(entries[id]) === 0) delete entries[id];
+      saveSoon();
+      refreshChips();
+      refreshTeamCount();
+      refreshSide();
+      refreshPreview();
+    }
+
+    function refreshSide() {
+      var filled = [];
+      var total = 0;
+      TEAMS.forEach(function (team) {
+        var count = countNames(entries[team.id]);
+        if (count > 0) { filled.push(team); total += count; }
+      });
+      elSummary.textContent = filled.length + ' / ' + TEAMS.length + ' チーム ・ ' + total + ' 名';
+      elBar.style.width = (filled.length / TEAMS.length * 100) + '%';
+      elFilled.textContent = '';
+      if (!filled.length) {
+        var empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = 'まだ入力がありません';
+        elFilled.appendChild(empty);
+        return;
+      }
+      filled.forEach(function (team) {
+        var li = document.createElement('li');
+        li.setAttribute('data-team', team.id);
+        li.setAttribute('role', 'button');
+        li.tabIndex = 0;
+        li.textContent = displayName(team) + ' ' + countNames(entries[team.id]) + '名';
+        li.addEventListener('click', function () { jumpTo(team); });
+        li.addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          jumpTo(team);
+        });
+        elFilled.appendChild(li);
+      });
+    }
+
+    function refreshPreview() {
+      var lines = buildCsv(entries).replace(/\r\n$/, '').split('\r\n');
+      var body = lines.slice(1);
+      var filledLines = [];
+      for (var i = 0; i < TEAMS.length; i++) {
+        if (countNames(entries[TEAMS[i].id]) > 0) filledLines.push(body[i]);
+      }
+      var shown = filledLines.length ? filledLines.slice(0, 8) : body.slice(0, 3);
+      var text = lines[0] + '\n' + shown.join('\n');
+      if (shown.length < body.length) {
+        text += '\n…ほか ' + (body.length - shown.length) + ' 行';
+      }
+      elPreview.textContent = text;
+      elNote.textContent = filledLines.length
+        ? '入力済みの ' + filledLines.length + ' チームを表示しています（書き出す CSV は全 ' + lines.length + ' 行 = ヘッダー ＋ ' + TEAMS.length + ' チーム）。'
+        : 'まだ入力がありません。全 ' + lines.length + ' 行（ヘッダー ＋ ' + TEAMS.length + ' チーム）の空のシートを書き出します。';
+    }
+
+    function selectColor(next) {
+      if (next === color) return;
+      color = next;
+      var list = teamsOfColor(color);
+      var found = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].number === number) found = true;
+      }
+      if (!found) number = list[0].number;
+      renderTabs();
+      renderChips();
+      renderSlots();
+      save();
+    }
+
+    function jumpTo(team) {
+      color = team.color;
+      number = team.number;
+      renderTabs();
+      renderChips();
+      renderSlots();
+      save();
+      var form = document.getElementById('form');
+      if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ------------------------------------------------------------ 操作
+    elClear.addEventListener('click', function () {
+      var team = currentTeam();
+      if (countNames(entries[team.id]) === 0) {
+        say(displayName(team) + ' はまだ空です。');
+        return;
+      }
+      if (!window.confirm(displayName(team) + ' の氏名を消しますか？')) return;
+      delete entries[team.id];
+      save();
+      renderSlots();
+      refreshChips();
+      refreshSide();
+      refreshPreview();
+      say(displayName(team) + ' を空にしました。');
+    });
+
+    elReset.addEventListener('click', function () {
+      if (!window.confirm('入力した内容を全部消しますか？（元に戻せません）')) return;
+      entries = {};
+      save();
+      renderTabs();
+      renderChips();
+      renderSlots();
+      refreshSide();
+      refreshPreview();
+      say('入力を全部消しました。');
+    });
+
+    elDownload.addEventListener('click', function () {
+      var csv = buildCsv(entries);
+      try {
+        var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = FILE_NAME;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        say('「' + FILE_NAME + '」を書き出しました。アプリの「記入済みシートを読み込む」から選んでください。');
+      } catch (e) {
+        say('書き出しに失敗しました。ブラウザを変えてお試しください。');
+      }
+    });
+
+    elCopy.addEventListener('click', function () {
+      var csv = buildCsv(entries);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csv).then(function () {
+          say('CSV をコピーしました。');
+        }, function () {
+          copyFallback(csv);
+        });
+      } else {
+        copyFallback(csv);
+      }
+    });
+
+    function copyFallback(text) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      say(ok ? 'CSV をコピーしました。' : 'コピーできませんでした。CSV をダウンロードしてお使いください。');
+    }
+
+    // ------------------------------------------------------------ 起動
+    load();
+    renderTabs();
+    renderChips();
+    renderSlots();
+    refreshSide();
+    refreshPreview();
+  }
+
+  // node などの DOM が無い環境からも CSV を検証できるように公開しています
+  var root = typeof globalThis !== 'undefined' ? globalThis : this;
+  root.NaviEntry = {
+    teams: TEAMS,
+    colors: COLOR_HEX,
+    header: HEADER,
+    slots: SLOTS,
+    escapeCell: esc,
+    buildCsv: buildCsv
+  };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+})();
+</script>
+</body>
+</html>

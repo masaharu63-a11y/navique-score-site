@@ -5,6 +5,7 @@
 | パス | 中身 |
 |---|---|
 | `/` | ランディングページ（LP） |
+| `/entry.html` | 参加者申し込みフォーム（33 チームの氏名を入れて、アプリに読み込める CSV を書き出す） |
 | `/app/` | Web 版アプリ（Flutter Web ビルド） |
 | `/download/` | Android APK（arm64-v8a / armeabi-v7a） |
 
